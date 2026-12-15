@@ -112,6 +112,23 @@ http://<EC2-PUBLIC-IP>:5173
 - HTTPS using Nginx.
 - Prometheus and Grafana monitoring.
 
+## Architecture Diagram
+
+```mermaid
+flowchart TD
+    A[Developer] --> B[GitHub]
+    B --> C[Jenkins]
+    C --> D[Docker Build]
+    D --> E[Image Testing]
+    E --> F[Docker Hub]
+    F -. Manual Deployment .-> G[Docker Compose on AWS EC2]
+    G --> H[Flask Application]
+    G --> I[MySQL Database]
+    H <--> I
+    I --> J[Docker Volume]
+    K[User] -->|Port 5173| H
+```
+
 ## Original Application Source
 
 https://github.com/shim369/Flask-MySQL-Todo-App
