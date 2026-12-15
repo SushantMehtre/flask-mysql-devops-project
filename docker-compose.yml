@@ -1,0 +1,57 @@
+services:
+
+  mysql:
+    image: mysql:8.0
+    container_name: todo-mysql
+    restart: unless-stopped
+
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+
+    volumes:
+      - todo-db-data:/var/lib/mysql
+
+    networks:
+      - todo-network
+
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  flask:
+    build: .
+    image: sushant018/flask-todo:v1
+    container_name: todo-flask
+    restart: unless-stopped
+
+    ports:
+      - "5173:5000"
+
+    environment:
+      DATABASE_URL: mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE}
+      FLASK_SECRET_KEY: ${FLASK_SECRET_KEY}
+      FLASK_APP: app:create_app
+
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+    command: >
+      sh -c "flask db upgrade &&
+      gunicorn --bind 0.0.0.0:5000 'app:create_app()'"
+
+    networks:
+      - todo-network
+
+volumes:
+  todo-db-data:
+
+networks:
+  todo-network:
+    driver: bridge

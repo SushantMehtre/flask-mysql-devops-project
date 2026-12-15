@@ -1,0 +1,11 @@
+.git
+.gitignore
+__pycache__
+*.pyc
+venv
+.venv
+.env
+.env.*
+*.pem
+README.md
+README.ja.md
